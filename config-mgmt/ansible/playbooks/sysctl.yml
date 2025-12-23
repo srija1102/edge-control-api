@@ -1,0 +1,27 @@
+- name: Tune Linux kernel for Kubernetes workloads
+  hosts: k8s_nodes
+  become: true
+  tasks:
+    - name: Enable IP forwarding
+      command: sysctl -w net.ipv4.ip_forward=1
+      changed_when: true
+
+    - name: Reduce TCP FIN timeout
+      command: sysctl -w net.ipv4.tcp_fin_timeout=15
+      changed_when: true
+
+    - name: Attempt to increase conntrack table size (best effort)
+      command: sysctl -w net.netfilter.nf_conntrack_max=131072
+      register: conntrack_result
+      failed_when: false
+      changed_when: false
+
+    - name: Log conntrack tuning result
+      debug:
+        msg: >
+          conntrack tuning skipped on {{ inventory_hostname }}
+          (expected on kind/Docker nodes)
+      when: conntrack_result.rc != 0
+
+
+

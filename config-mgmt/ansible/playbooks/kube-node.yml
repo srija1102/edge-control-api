@@ -1,0 +1,17 @@
+- name: Prepare Linux node for Kubernetes
+  hosts: k8s_nodes
+  become: true
+  tasks:
+    - name: Load br_netfilter module
+      command: modprobe br_netfilter
+      failed_when: false
+      changed_when: false
+
+    - name: Enable bridge traffic to iptables
+      command: sysctl -w net.bridge.bridge-nf-call-iptables=1
+      changed_when: true
+
+    - name: Disable swap (required by kubelet)
+      command: swapoff -a
+      failed_when: false
+      changed_when: false

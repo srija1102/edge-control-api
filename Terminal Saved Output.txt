@@ -1,0 +1,311 @@
+[kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/instance-config.yaml"
+[patches] Applied patch of type "application/strategic-merge-patch+json" to target "kubeletconfiguration"
+[kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/config.yaml"
+[kubelet-start] Starting the kubelet
+I1222 02:47:49.036488     198 loader.go:405] Config loaded from file:  /etc/kubernetes/admin.conf
+I1222 02:47:49.038086     198 envvar.go:172] "Feature gate default state" feature="WatchListClient" enabled=true
+I1222 02:47:49.038190     198 envvar.go:172] "Feature gate default state" feature="ClientsAllowCBOR" enabled=false
+I1222 02:47:49.038204     198 envvar.go:172] "Feature gate default state" feature="ClientsPreferCBOR" enabled=false
+I1222 02:47:49.038209     198 envvar.go:172] "Feature gate default state" feature="InOrderInformers" enabled=true
+I1222 02:47:49.038213     198 envvar.go:172] "Feature gate default state" feature="InOrderInformersBatchProcess" enabled=true
+I1222 02:47:49.038217     198 envvar.go:172] "Feature gate default state" feature="InformerResourceVersion" enabled=true
+[wait-control-plane] Waiting for the kubelet to boot up the control plane as static Pods from directory "/etc/kubernetes/manifests"
+[kubelet-check] Waiting for a healthy kubelet at http://127.0.0.1:10248/healthz. This can take up to 4m0s
+[kubelet-check] The kubelet is not healthy after 4m0.001743624s
+
+Unfortunately, an error has occurred, likely caused by:
+	- The kubelet is not running
+	- The kubelet is unhealthy due to a misconfiguration of the node in some way (required cgroups disabled)
+
+If you are on a systemd-powered system, you can try to troubleshoot the error with the following commands:
+	- 'systemctl status kubelet'
+	- 'journalctl -xeu kubelet'
+
+error: error execution phase wait-control-plane: failed while waiting for the kubelet to start: The HTTP call equal to 'curl -sSL http://127.0.0.1:10248/healthz' returned error: Get "http://127.0.0.1:10248/healthz": context deadline exceeded
+
+k8s.io/kubernetes/cmd/kubeadm/app/cmd/phases/workflow.(*Runner).Run.func1
+	k8s.io/kubernetes/cmd/kubeadm/app/cmd/phases/workflow/runner.go:262
+k8s.io/kubernetes/cmd/kubeadm/app/cmd/phases/workflow.(*Runner).visitAll
+	k8s.io/kubernetes/cmd/kubeadm/app/cmd/phases/workflow/runner.go:450
+k8s.io/kubernetes/cmd/kubeadm/app/cmd/phases/workflow.(*Runner).Run
+	k8s.io/kubernetes/cmd/kubeadm/app/cmd/phases/workflow/runner.go:234
+k8s.io/kubernetes/cmd/kubeadm/app/cmd.newCmdInit.func1
+	k8s.io/kubernetes/cmd/kubeadm/app/cmd/init.go:135
+github.com/spf13/cobra.(*Command).execute
+	github.com/spf13/cobra@v1.10.0/command.go:1015
+github.com/spf13/cobra.(*Command).ExecuteC
+	github.com/spf13/cobra@v1.10.0/command.go:1148
+github.com/spf13/cobra.(*Command).Execute
+	github.com/spf13/cobra@v1.10.0/command.go:1071
+k8s.io/kubernetes/cmd/kubeadm/app.Run
+	k8s.io/kubernetes/cmd/kubeadm/app/kubeadm.go:48
+main.main
+	k8s.io/kubernetes/cmd/kubeadm/kubeadm.go:25
+runtime.main
+	runtime/proc.go:285
+runtime.goexit
+	runtime/asm_amd64.s:1693
+srijaakula@Srijas-Air-8 edge-control-api % kind delete cluster --name edge-platform
+Deleting cluster "edge-platform" ...
+srijaakula@Srijas-Air-8 edge-control-api % clear
+
+srijaakula@Srijas-Air-8 edge-control-api % kind create cluster --name edge-platform --config kind-cluster-with-registry.yaml
+Creating cluster "edge-platform" ...
+ ✓ Ensuring node image (kindest/node:v1.28.13) 🖼 
+ ✓ Preparing nodes 📦 📦 📦 📦  
+ ✓ Writing configuration 📜 
+ ✓ Starting control-plane 🕹️ 
+ ✓ Installing CNI 🔌 
+ ✓ Installing StorageClass 💾 
+ ✓ Joining worker nodes 🚜 
+Set kubectl context to "kind-edge-platform"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-edge-platform
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get nodes
+NAME                          STATUS   ROLES           AGE   VERSION
+edge-platform-control-plane   Ready    control-plane   88s   v1.28.13
+edge-platform-worker          Ready    <none>          64s   v1.28.13
+edge-platform-worker2         Ready    <none>          66s   v1.28.13
+edge-platform-worker3         Ready    <none>          64s   v1.28.13
+srijaakula@Srijas-Air-8 edge-control-api % kubectl apply -f k8s/namespace.yaml
+namespace/edge-platform created
+srijaakula@Srijas-Air-8 edge-control-api % kubectl apply -f k8s/rbac.yaml
+serviceaccount/edge-api-sa created
+role.rbac.authorization.k8s.io/edge-api-role created
+rolebinding.rbac.authorization.k8s.io/edge-api-rb created
+srijaakula@Srijas-Air-8 edge-control-api % kubectl apply -f k8s/deployment.yaml
+deployment.apps/edge-api created
+srijaakula@Srijas-Air-8 edge-control-api % kubectl apply -f k8s/deployment.yaml
+deployment.apps/edge-api unchanged
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get pods -n edge-platform -w
+NAME                        READY   STATUS                       RESTARTS   AGE
+edge-api-7cf754d8d6-7mmhw   0/1     CreateContainerConfigError   0          37s
+edge-api-7cf754d8d6-dlj27   0/1     CreateContainerConfigError   0          37s
+edge-api-7cf754d8d6-jb57b   0/1     CreateContainerConfigError   0          37s
+^C%                                                                                                                                         srijaakula@Srijas-Air-8 edge-control-api % kubectl describe pod edge-api-7cf754d8d6-7mmhw -n edge-platform
+Name:             edge-api-7cf754d8d6-7mmhw
+Namespace:        edge-platform
+Priority:         0
+Service Account:  edge-api-sa
+Node:             edge-platform-worker/172.18.0.3
+Start Time:       Sun, 21 Dec 2025 21:02:49 -0600
+Labels:           app=edge-api
+                  pod-template-hash=7cf754d8d6
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.3.2
+IPs:
+  IP:           10.244.3.2
+Controlled By:  ReplicaSet/edge-api-7cf754d8d6
+Containers:
+  edge-api:
+    Container ID:   
+    Image:          localhost:5001/edge-api:latest
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CreateContainerConfigError
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+      cpu:        200m
+      memory:     256Mi
+    Liveness:     http-get http://:8080/healthz delay=10s timeout=1s period=10s #success=1 #failure=3
+    Readiness:    http-get http://:8080/healthz delay=5s timeout=1s period=10s #success=1 #failure=3
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jqjnh (ro)
+Conditions:
+  Type              Status
+  Initialized       True 
+  Ready             False 
+  ContainersReady   False 
+  PodScheduled      True 
+Volumes:
+  kube-api-access-jqjnh:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  79s               default-scheduler  Successfully assigned edge-platform/edge-api-7cf754d8d6-7mmhw to edge-platform-worker
+  Normal   Pulled     48s               kubelet            Successfully pulled image "localhost:5001/edge-api:latest" in 26.018s (26.018s including waiting)
+  Normal   Pulled     47s               kubelet            Successfully pulled image "localhost:5001/edge-api:latest" in 585ms (585ms including waiting)
+  Normal   Pulled     33s               kubelet            Successfully pulled image "localhost:5001/edge-api:latest" in 43ms (43ms including waiting)
+  Normal   Pulled     18s               kubelet            Successfully pulled image "localhost:5001/edge-api:latest" in 37ms (37ms including waiting)
+  Normal   Pulling    3s (x5 over 74s)  kubelet            Pulling image "localhost:5001/edge-api:latest"
+  Warning  Failed     3s (x5 over 48s)  kubelet            Error: container has runAsNonRoot and image has non-numeric user (nonroot), cannot verify user is non-root (pod: "edge-api-7cf754d8d6-7mmhw_edge-platform(442bf6ce-0539-45ff-a75c-e0507700ccb4)", container: edge-api)
+  Normal   Pulled     3s                kubelet            Successfully pulled image "localhost:5001/edge-api:latest" in 40ms (40ms including waiting)
+srijaakula@Srijas-Air-8 edge-control-api % kubectl apply -f k8s/deployment.yaml
+deployment.apps/edge-api configured
+srijaakula@Srijas-Air-8 edge-control-api % kubectl delete pod -n edge-platform --all
+pod "edge-api-56fd649df6-6b7sf" deleted from edge-platform namespace
+pod "edge-api-7cf754d8d6-7mmhw" deleted from edge-platform namespace
+pod "edge-api-7cf754d8d6-dlj27" deleted from edge-platform namespace
+pod "edge-api-7cf754d8d6-jb57b" deleted from edge-platform namespace
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get pods -n edge-platform
+NAME                        READY   STATUS    RESTARTS   AGE
+edge-api-56fd649df6-bnk54   1/1     Running   0          88s
+edge-api-56fd649df6-j529g   1/1     Running   0          78s
+edge-api-56fd649df6-kkjkb   1/1     Running   0          99s
+srijaakula@Srijas-Air-8 edge-control-api % kubectl port-forward svc/edge-api -n edge-platform 8080:80
+Error from server (NotFound): services "edge-api" not found
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get svc -n edge-platform
+No resources found in edge-platform namespace.
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get namespaces
+NAME                 STATUS   AGE
+default              Active   20m
+edge-platform        Active   17m
+kube-node-lease      Active   20m
+kube-public          Active   20m
+kube-system          Active   20m
+local-path-storage   Active   19m
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get deployments -n edge-platform
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+edge-api   3/3     3            3           19m
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get pods -n edge-platform
+NAME                        READY   STATUS    RESTARTS   AGE
+edge-api-56fd649df6-bnk54   1/1     Running   0          10m
+edge-api-56fd649df6-j529g   1/1     Running   0          10m
+edge-api-56fd649df6-kkjkb   1/1     Running   0          10m
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get svc -n edge-platform
+No resources found in edge-platform namespace.
+srijaakula@Srijas-Air-8 edge-control-api % cat k8s/service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-api
+  namespace: edge-platform
+spec:
+  selector:
+    app: edge-api
+  ports:
+  - port: 80
+    targetPort: 8080
+
+srijaakula@Srijas-Air-8 edge-control-api % kubectl apply -f k8s/service.yaml
+service/edge-api created
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get svc -n edge-platform 
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+edge-api   ClusterIP   10.96.216.228   <none>        80/TCP    11s
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get endpoints edge-api -n edge-platform
+NAME       ENDPOINTS                                         AGE
+edge-api   10.244.1.4:8080,10.244.2.5:8080,10.244.3.3:8080   30s
+srijaakula@Srijas-Air-8 edge-control-api % kubectl port-forward svc/edge-api -n edge-platform 8080:80
+Forwarding from 127.0.0.1:8080 -> 8080
+Forwarding from [::1]:8080 -> 8080
+Handling connection for 8080
+Handling connection for 8080
+^C%                                                                                                                                         srijaakula@Srijas-Air-8 edge-control-api % helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+"prometheus-community" already exists with the same configuration, skipping
+srijaakula@Srijas-Air-8 edge-control-api % helm repo update
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "prometheus-community" chart repository
+...Successfully got an update from the "bitnami" chart repository
+Update Complete. ⎈Happy Helming!⎈
+srijaakula@Srijas-Air-8 edge-control-api % helm install monitoring prometheus-community/kube-prometheus-stack \
+  -n monitoring --create-namespace
+
+^CRelease monitoring has been cancelled.
+Error: INSTALLATION FAILED: context canceled
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get pods -n monitoring
+NAME                                                     READY   STATUS              RESTARTS   AGE
+alertmanager-monitoring-kube-prometheus-alertmanager-0   0/2     Init:0/1            0          12s
+monitoring-grafana-5f79c4ccf6-cxtfc                      0/3     ContainerCreating   0          52s
+monitoring-kube-prometheus-admission-patch-rnzgx         0/1     Completed           0          37s
+monitoring-kube-prometheus-operator-68d465dc75-bb27g     1/1     Running             0          52s
+monitoring-kube-state-metrics-744d99fdfc-h5s5d           1/1     Running             0          52s
+monitoring-prometheus-node-exporter-bkk6k                1/1     Running             0          52s
+monitoring-prometheus-node-exporter-lmqlz                1/1     Running             0          52s
+monitoring-prometheus-node-exporter-n96nn                1/1     Running             0          52s
+monitoring-prometheus-node-exporter-qlmbb                1/1     Running             0          52s
+prometheus-monitoring-kube-prometheus-prometheus-0       0/2     Init:0/1            0          9s
+srijaakula@Srijas-Air-8 edge-control-api % kubectl port-forward svc/monitoring-kube-prometheus-prometheus \
+  -n monitoring 9090
+error: unable to forward port because pod is not running. Current status=Pending
+srijaakula@Srijas-Air-8 edge-control-api % helm install monitoring prometheus-community/kube-prometheus-stack \ -n monitoring --create-namespace                              
+Error: INSTALLATION FAILED: expected at most two arguments, unexpected arguments:  -n, monitoring
+srijaakula@Srijas-Air-8 edge-control-api % helm install monitoring prometheus-community/kube-prometheus-stack \
+  -n monitoring --create-namespace 
+level=ERROR msg="release name check failed" error="cannot reuse a name that is still in use"
+Error: INSTALLATION FAILED: release name check failed: cannot reuse a name that is still in use
+srijaakula@Srijas-Air-8 edge-control-api % kubectl get pods -n monitoring                                  
+NAME                                                     READY   STATUS    RESTARTS      AGE
+alertmanager-monitoring-kube-prometheus-alertmanager-0   2/2     Running   0             7m42s
+monitoring-grafana-5f79c4ccf6-cxtfc                      2/3     Running   0             8m22s
+monitoring-kube-prometheus-operator-68d465dc75-bb27g     1/1     Running   0             8m22s
+monitoring-kube-state-metrics-744d99fdfc-h5s5d           1/1     Running   2 (63s ago)   8m22s
+monitoring-prometheus-node-exporter-bkk6k                1/1     Running   0             8m22s
+monitoring-prometheus-node-exporter-lmqlz                1/1     Running   0             8m22s
+monitoring-prometheus-node-exporter-n96nn                1/1     Running   1 (81s ago)   8m22s
+monitoring-prometheus-node-exporter-qlmbb                1/1     Running   0             8m22s
+prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running   0             7m39s
+srijaakula@Srijas-Air-8 edge-control-api % kubectl port-forward svc/monitoring-kube-prometheus-prometheus \
+  -n monitoring 9090              
+Forwarding from 127.0.0.1:9090 -> 9090
+Forwarding from [::1]:9090 -> 9090
+Handling connection for 9090
+Handling connection for 9090
+Handling connection for 9090
+^C%                                                                                                                                         srijaakula@Srijas-Air-8 edge-control-api % docker exec -it edge-platform-worker bash                           
+root@edge-platform-worker:/# cat /sys/fs/cgroup/cpu.max
+max 100000
+root@edge-platform-worker:/# cat /sys/fs/cgroup/memory.max
+max
+root@edge-platform-worker:/# iptables -t nat -L | grep KUBE
+KUBE-SERVICES  all  --  anywhere             anywhere             /* kubernetes service portals */
+KUBE-SERVICES  all  --  anywhere             anywhere             /* kubernetes service portals */
+KUBE-POSTROUTING  all  --  anywhere             anywhere             /* kubernetes postrouting rules */
+Chain KUBE-KUBELET-CANARY (0 references)
+Chain KUBE-MARK-MASQ (34 references)
+Chain KUBE-NODEPORTS (1 references)
+Chain KUBE-POSTROUTING (1 references)
+Chain KUBE-PROXY-CANARY (0 references)
+Chain KUBE-SEP-6E7XQMQ4RAYOWTTM (1 references)
+KUBE-MARK-MASQ  all  --  10.244.0.3           anywhere             /* kube-system/kube-dns:dns */
+Chain KUBE-SEP-6Z2AQK75VS2PI3U5 (1 references)
+KUBE-MARK-MASQ  all  --  10.244.2.8           anywhere             /* monitoring/monitoring-kube-prometheus-prometheus:http-web */
+Chain KUBE-SEP-A37ZKJ23CFLXBHIC (1 references)
+KUBE-MARK-MASQ  all  --  edge-platform-control-plane.kind  anywhere             /* monitoring/monitoring-prometheus-node-exporter:http-metrics */
+Chain KUBE-SEP-BXP466DWUPJPVD6E (1 references)
+KUBE-MARK-MASQ  all  --  10.244.1.6           anywhere             /* monitoring/monitoring-kube-prometheus-operator:https */
+Chain KUBE-SEP-EAMAS7FQDRWLQVHQ (1 references)
+KUBE-MARK-MASQ  all  --  edge-platform-worker  anywhere             /* monitoring/monitoring-prometheus-node-exporter:http-metrics */
+Chain KUBE-SEP-GZKPKHTVA3XGD3AT (1 references)
+KUBE-MARK-MASQ  all  --  10.244.3.3           anywhere             /* edge-platform/edge-api */
+Chain KUBE-SEP-IT2ZTR26TO4XFPTO (1 references)
+KUBE-MARK-MASQ  all  --  10.244.0.2           anywhere             /* kube-system/kube-dns:dns-tcp */
+Chain KUBE-SEP-JO7IL5KG3FU6JALF (1 references)
+KUBE-MARK-MASQ  all  --  edge-platform-worker3.kind  anywhere             /* monitoring/monitoring-prometheus-node-exporter:http-metrics */
+Chain KUBE-SEP-JZUXWVU7X7GQSB4Y (1 references)
+KUBE-MARK-MASQ  all  --  10.244.2.5           anywhere             /* edge-platform/edge-api */
+Chain KUBE-SEP-L2M4MNVYJ4BRXKSH (1 references)
+KUBE-MARK-MASQ  all  --  10.244.3.5           anywhere             /* monitoring/monitoring-grafana:http-web */
+Chain KUBE-SEP-LCXB2ZKBFBGSY76K (1 references)
+KUBE-MARK-MASQ  all  --  10.244.2.6           anywhere             /* monitoring/monitoring-kube-state-metrics:http */
+Chain KUBE-SEP-LP33AO4672T57JPF (1 references)
+KUBE-MARK-MASQ  all  --  10.244.2.8           anywhere             /* monitoring/monitoring-kube-prometheus-prometheus:reloader-web */
+Chain KUBE-SEP-MFBWUKLLGJLNUEZK (1 references)
+KUBE-MARK-MASQ  all  --  10.244.1.4           anywhere             /* edge-platform/edge-api */
+Chain KUBE-SEP-N4G2XR5TDX7PQE7P (1 references)
+KUBE-MARK-MASQ  all  --  10.244.0.2           anywhere             /* kube-system/kube-dns:metrics */
+Chain KUBE-SEP-NSLTGEKYGLR2COPF (1 references)
+^C
+root@edge-platform-worker:/# exit
+exit
+srijaakula@Srijas-Air-8 edge-control-api % 

@@ -1,0 +1,17 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+containerdConfigPatches:
+- |
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."localhost:5001"]
+    endpoint = ["http://local-registry:5000"]
+nodes:
+- role: control-plane
+  image: kindest/node:v1.28.13
+- role: worker
+  image: kindest/node:v1.28.13
+- role: worker
+  image: kindest/node:v1.28.13
+- role: worker
+  image: kindest/node:v1.28.13
+
+

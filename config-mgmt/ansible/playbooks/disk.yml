@@ -1,0 +1,15 @@
+- name: Prepare disks for container and Ceph workloads
+  hosts: k8s_nodes
+  become: true
+  tasks:
+    - name: Create data directory for Kubernetes
+      file:
+        path: /var/lib/k8s-data
+        state: directory
+        mode: "0755"
+
+    - name: Create directory for Ceph data
+      file:
+        path: /var/lib/rook
+        state: directory
+        mode: "0755"
